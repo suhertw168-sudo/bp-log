@@ -36,7 +36,7 @@ form{background:#f3f5f4;color:#10272b;border-radius:22px;padding:14px;color-sche
 .lcd input[type=date]{height:52px;font-size:20px;font-weight:500}
 .lcd #n{height:52px;font-size:20px;font-weight:500;width:100%}.lcd #n::placeholder{color:#5f7770}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-#used{padding:10px 2px 0}#used button{background:#fff;border:1px solid #8fa39a;color:#10272b;padding:0 16px;font-size:15px}
+#used{padding:0 0 12px;border-bottom:1px solid #a9b9b0;justify-content:flex-end}.lcd label:has(+#used:not([hidden])){border:0}#used button[aria-pressed=true]{background:#0e4f58;border-color:#0e4f58;color:#fff;font-weight:700}#used button{background:#fff;border:1px solid #8fa39a;color:#10272b;padding:0 16px;font-size:15px}
 #who{margin-top:12px}#who button{background:none;border:1px solid var(--line);color:var(--ink);padding:0 16px;font-size:15px}#who button[aria-pressed=true]{background:var(--bar);border-color:var(--bar);color:var(--bg);font-weight:700}
 .lcd input:focus-visible{outline:3px solid #0e6b77;outline-offset:-2px}
 .act{display:flex;gap:10px;margin-top:12px}
@@ -50,7 +50,7 @@ form{background:#f3f5f4;color:#10272b;border-radius:22px;padding:14px;color-sche
 #cancel{background:#d5dfdf;color:#10272b}
 #msg{margin:10px 4px 0;font-size:15px;min-height:1.5em}
 #msg.bad{color:#a82a15;font-weight:500}
-@media(min-width:620px){.lcd{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}.lcd label.w{grid-column:1/-1}.lcd label:not(.w){display:block;border:0;padding-top:10px}.lcd input.v{width:100%;text-align:left;height:84px;font-size:70px}}
+@media(min-width:620px){.lcd{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}.lcd label.w,#used{grid-column:1/-1}.lcd label:not(.w){display:block;border:0;padding-top:10px}.lcd input.v{width:100%;text-align:left;height:84px;font-size:70px}}
 </style>
 <header><div class="in">
 <h1>血壓紀錄本</h1>
@@ -64,12 +64,12 @@ form{background:#f3f5f4;color:#10272b;border-radius:22px;padding:14px;color-sche
 <form id="f" novalidate autocomplete="off" hidden>
 <div class="lcd">
 <label class="w" for="n"><span style="flex:none">姓名</span><input id="n" maxlength="20" autocomplete="off" placeholder="請輸入"></label>
+<div class="chips" id="used" role="group" aria-label="快速選擇姓名" hidden></div>
 <label class="w" for="d">日期<input id="d" type="date"></label>
 <label for="s"><span>收縮壓<small>高壓 mmHg</small></span><input class="v" id="s" inputmode="numeric" maxlength="3" placeholder="---"></label>
 <label for="p"><span>舒張壓<small>低壓 mmHg</small></span><input class="v" id="p" inputmode="numeric" maxlength="3" placeholder="---"></label>
 <label for="h"><span>脈搏<small>次／分</small></span><input class="v" id="h" inputmode="numeric" maxlength="3" placeholder="---"></label>
 </div>
-<div class="chips" id="used" hidden></div>
 <div class="act"><button id="save" disabled>儲存</button><button id="cancel" type="button" hidden>取消修改</button></div>
 <div id="msg" role="status">正在連接紀錄…</div>
 </form>
@@ -81,18 +81,26 @@ main{padding-block:26px 48px}
 h2{font-size:22px;margin:0}
 .top button,.row button{background:none;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:15px}
 ul{list-style:none;margin:10px 0 0;padding:0}
-.row{border-top:1px solid var(--line);padding:14px 0}
+.row{border-top:1px solid var(--line)}
+.row .hd{display:block;width:100%;border:0;border-radius:0;padding:12px 0 8px;text-align:left}
+.ops{display:flex;gap:8px;padding:2px 0 14px}.ops button{flex:1}
+.vals time{display:flex}.vals time::after{content:"";width:8px;height:8px;margin:5px 4px 0 auto;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.hd[aria-expanded=true] time::after{transform:rotate(-135deg);margin-top:10px}
+.mon{display:flex;justify-content:space-between;align-items:baseline;padding:22px 0 8px;font-weight:700;font-size:18px}.mon span{font-weight:400;font-size:15px;color:var(--dim)}
+#avg{background:var(--cuff);color:#fff;border-radius:14px;padding:14px 18px;margin-top:14px}
+#avg p{margin:0;font-size:15px}#avg div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px}
+#avg .bp{font-size:44px}#avg .tag{color:#ffb3a1}#avg .pulse,#avg .pulse b{color:#fff}#avg .pulse b{font-size:28px}
 .vals{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 16px}
 .vals time{color:var(--dim);font-size:15px;flex:1 0 100%}.vals time b{color:var(--ink);font-weight:700;margin-right:10px}
 .bp{font-size:32px;font-weight:600;line-height:1.15}
 .bp .hi{color:var(--hot)}
 .tag{color:var(--hot);font-weight:700;font-size:14px}
 .pulse{margin-left:auto;font-size:15px;color:var(--dim)}.pulse b{font-size:22px;color:var(--ink);font-weight:600}
-.track{position:relative;height:10px;background:var(--line);border-radius:5px;margin:8px 0 10px}
+.track{display:block;position:relative;height:10px;background:var(--line);border-radius:5px;margin:8px 0 24px}
 .track i{position:absolute;inset-block:0;background:var(--bar);border-radius:5px}
 .track i.hi{background:var(--hot)}
-.track u{position:absolute;inset-block:-4px;width:2px;background:var(--ink)}
-.row div:last-child{display:flex;gap:8px}
+.track u::after{content:attr(data-v);position:absolute;top:18px;left:1px;transform:translateX(-50%);font-size:13px;line-height:1.2;color:var(--dim)}
+.track u{text-decoration:none;position:absolute;inset-block:-4px;width:2px;background:var(--ink)}
 #empty button{background:none;border:1px solid var(--line);color:var(--ink);padding:0 14px}
 #empty{color:var(--dim);padding:22px 0;border-top:1px solid var(--line);margin:10px 0 0}
 #undo{position:fixed;inset:auto 16px 16px;max-width:420px;margin:auto;background:#10272b;color:#fff;border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;border:1px solid #50666a}
@@ -104,10 +112,11 @@ footer button{background:none;border:1px solid var(--line);color:var(--ink);padd
 <main class="in" id="main" hidden>
 <div class="top"><h2 id="cnt">歷史紀錄</h2><span id="exp" hidden><button id="copy">複製全部</button> <button id="csv">下載 CSV</button></span></div>
 <div class="chips" id="who" role="group" aria-label="選擇要看誰的紀錄" hidden></div>
+<div id="avg" hidden></div>
 <p id="empty">讀取中…</p>
 <ul id="list"></ul>
 <footer>
-<p>橫條左端是舒張壓、右端是收縮壓，兩條直線標示 80 與 130。數值達 130 或 80 以上會標「偏高」，依據是《2022 台灣高血壓指引》的居家血壓標準。單次偏高不等於高血壓，請由醫師判斷。</p>
+<p>點一下紀錄，就能修改或刪除。橫條左端是舒張壓、右端是收縮壓，兩條直線標示 80 與 130。數值達 130 或 80 以上會標「偏高」，依據是《2022 台灣高血壓指引》的居家血壓標準。單次偏高不等於高血壓，請由醫師判斷。</p>
 <p>若達 180／120 以上，請休息幾分鐘後再量一次；仍然偏高請儘快就醫。若同時胸痛、喘、手腳無力或說話不清，請立即撥打 119。</p>
 <p><button id="out">在這台裝置登出</button></p>
 </footer>
@@ -120,7 +129,7 @@ footer button{background:none;border:1px solid var(--line);color:var(--ink);padd
 const API_URL = 'https://script.google.com/macros/s/AKfycbxlo-bTxrWfGmInOV43btWk-skYl_fDQ6n3K7G5g3L6mUviC92zXGOYjuskMcYFk6hFJQ/exec';
 {
 const $=i=>document.getElementById(i), F=['s','p','h'];
-let view=null,url='',newId='',pass='',ver=0,last=0,loading=false,rows=[],edit=null,touched=false,busy=false,gone=null,timer,loaded=false;
+let view=null,openId='',url='',newId='',pass='',ver=0,last=0,loading=false,rows=[],edit=null,touched=false,busy=false,gone=null,timer,loaded=false;
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 const stamp=()=>{$('d').max=today();if(!touched&&!edit)$('d').value=today()};
@@ -132,7 +141,8 @@ const clean=v=>String(v||'').replace(/[\t\r\n",]/g,'').trim().replace(/^[=+\-@'\
 const names=()=>[...new Set(rows.map(r=>r.n).filter(Boolean))];
 const shown=()=>view===null?rows:rows.filter(r=>r.n===view);
 const chip=(t,f)=>{const b=el('button','',t);b.type='button';b.onclick=f;return b};
-const clear=()=>{$('n').value=mem.get('bp-name');edit=null;newId='';touched=false;F.forEach(i=>$(i).value='');stamp();mode()};
+const mark=()=>{for(const b of $('used').children)b.setAttribute('aria-pressed',b.textContent===clean($('n').value))};
+const clear=()=>{$('n').value=mem.get('bp-name');mark();edit=null;newId='';touched=false;F.forEach(i=>$(i).value='');stamp();mode()};
 
 const draw=()=>{
   rows.sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);
@@ -142,26 +152,45 @@ const draw=()=>{
   $('who').hidden=opts.length<2;
   $('who').replaceChildren(...[null,...opts].map(k=>{const b=chip(k===null?'全部':k||'未填姓名',()=>{view=k;draw()});b.setAttribute('aria-pressed',view===k);return b}));
   $('used').hidden=N.length<2;
-  $('used').replaceChildren(...N.map(k=>chip(k,()=>{$('n').value=k})));
+  $('used').replaceChildren(...N.map(k=>chip(k,()=>{$('n').value=k;mark()})));
   if(!edit&&!$('n').value&&N.length)$('n').value=mem.get('bp-name')||rows.find(r=>r.n).n;
+  mark();
   const list=shown();
   $('cnt').textContent=list.length?`歷史紀錄 ${list.length} 筆`:'歷史紀錄';
   $('exp').hidden=!rows.length;
   $('empty').hidden=!!rows.length;
   if(loaded)$('empty').textContent='還沒有紀錄。量完血壓後，在上方輸入數字並按「儲存」，就會出現在這裡。';
-  $('list').replaceChildren(...list.map(r=>{
-    const hs=r.s>=130,hp=r.p>=80,li=el('li','row'),v=el('div','vals'),bp=el('span','bp n');
-    bp.append(el('span',hs?'hi':'',r.s),' / ',el('span',hp?'hi':'',r.p));
-    const t=el('time','n');if(r.n)t.append(el('b','',r.n));t.append(nice(r.d));t.dateTime=r.d;
-    const pu=el('span','pulse','脈搏 ');pu.append(el('b','n',r.h));
-    v.append(t,bp);if(hs||hp)v.append(el('span','tag','偏高'));v.append(pu);
-    const k=el('div','track'),b=el('i',hs||hp?'hi':'');b.style.left=pct(r.p)+'%';b.style.right=100-pct(r.s)+'%';k.append(b);
-    for(const m of[80,130]){const u=el('u');u.style.left=pct(m)+'%';k.append(u)}
-    const a=el('div'),e=el('button','','修改'),x=el('button','','刪除');
-    e.onclick=()=>{edit=r.id;touched=true;$('n').value=r.n||'';$('d').value=r.d;F.forEach(i=>$(i).value=r[i]);mode();say('正在修改 '+nice(r.d)+' 的紀錄');scrollTo({top:0})};
-    x.onclick=()=>del(r);
-    a.append(e,x);li.append(v,k,a);return li}));
+  summary(list,view||(opts.length===1?opts[0]:''));
+  if(!list.some(r=>r.id===openId))openId='';
+  const out=[];let mon='';
+  for(const r of list){
+    const m=r.d.slice(0,7);
+    if(m!==mon){mon=m;const h=el('li','mon',`${+m.slice(0,4)} 年 ${+m.slice(5)} 月`);h.append(el('span','',list.filter(x=>x.d.startsWith(m)).length+' 筆'));out.push(h)}
+    out.push(item(r))}
+  $('list').replaceChildren(...out);
 };
+// 收縮壓/舒張壓、偏高標示、脈搏
+const nums=(s,p,h)=>{const hs=s>=130,hp=p>=80,bp=el('span','bp n'),pu=el('span','pulse','脈搏 ');
+  bp.append(el('span',hs?'hi':'',s),' / ',el('span',hp?'hi':'',p));pu.append(el('b','n',h));
+  return [bp,...(hs||hp?[el('span','tag','偏高')]:[]),pu]};
+// 最近 7 筆平均（只在看單一個人時顯示）
+const summary=(list,who)=>{
+  const a=list.slice(0,7),k=a.length;$('avg').hidden=!who||k<2;if($('avg').hidden)return;
+  const mean=i=>Math.round(a.reduce((t,r)=>t+r[i],0)/k),d=el('div'),sd=x=>x.replaceAll('-','/');
+  d.append(...nums(mean('s'),mean('p'),mean('h')));
+  $('avg').replaceChildren(el('p','',`${who}最近 ${k} 筆平均`),d,el('p','n',a[k-1].d===a[0].d?sd(a[0].d):`${sd(a[k-1].d)} 到 ${sd(a[0].d)}`))};
+const item=r=>{
+  const li=el('li','row'),hd=el('button','hd'),v=el('span','vals'),t=el('time','n');
+  if(r.n)t.append(el('b','',r.n));t.append(nice(r.d));t.dateTime=r.d;v.append(t,...nums(r.s,r.p,r.h));
+  const k=el('span','track'),b=el('i',r.s>=130||r.p>=80?'hi':'');b.style.left=pct(r.p)+'%';b.style.right=100-pct(r.s)+'%';k.append(b);
+  for(const m of[80,130]){const u=el('u');u.dataset.v=m;u.style.left=pct(m)+'%';k.append(u)}
+  const a=el('div','ops'),e=el('button','','修改'),x=el('button','','刪除');
+  const set=on=>{hd.setAttribute('aria-expanded',on);a.hidden=!on};
+  li.shut=()=>set(false);set(openId===r.id);
+  hd.onclick=()=>{const on=openId!==r.id;for(const o of $('list').children)o.shut?.();openId=on?r.id:'';set(on)};
+  e.onclick=()=>{edit=r.id;touched=true;$('n').value=r.n||'';mark();$('d').value=r.d;F.forEach(i=>$(i).value=r[i]);mode();say('正在修改 '+nice(r.d)+' 的紀錄');scrollTo({top:0})};
+  x.onclick=()=>del(r);
+  a.append(e,x);hd.append(v,k);li.append(hd,a);return li};
 const body=r=>({id:r.id,d:r.d,s:r.s,p:r.p,h:r.h,at:r.at,n:r.n||''});
 const del=async r=>{
   try{ver++;await call({action:'delete',id:r.id});ver++;
@@ -192,11 +221,12 @@ $('f').onsubmit=async ev=>{ev.preventDefault();if(busy||!loaded)return;
   const old=edit&&rows.find(r=>r.id===edit),id=edit||(newId=newId||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   o.at=old?old.at:Date.now();busy=true;$('save').disabled=true;say('儲存中…');
   try{ver++;await call({action:'save',row:{id,...o}});ver++;
-    rows=rows.filter(r=>r.id!==id);rows.push({id,...o});if(!old)mem.set('bp-name',o.n);if(view!==null)view=o.n;clear();draw();
+    rows=rows.filter(r=>r.id!==id);rows.push({id,...o});if(!old)mem.set('bp-name',o.n);if(view!==null)view=o.n;openId='';clear();draw();
     document.activeElement?.blur();say(`已儲存：${o.n} ${nice(o.d)} ${o.s}/${o.p}，脈搏 ${o.h}`);
   }catch(e){say('儲存失敗，數字還保留著。'+why(e),1)}
   busy=false;$('save').disabled=false};
 $('cancel').onclick=()=>{clear();say('已取消修改')};
+$('n').addEventListener('input',mark);
 $('d').addEventListener('input',()=>{touched=true});
 F.forEach((i,n)=>$(i).addEventListener('input',()=>{
   const e=$(i),c=e.value.replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/\D/g,'');if(c!==e.value)e.value=c;
