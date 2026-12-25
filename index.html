@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>血壓紀錄本</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="血壓紀錄本">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1c);--ink:light-dark(#10272b,#e6f0ef);--dim:light-dark(#50666a,#9db4b5);--line:light-dark(#d5dfdf,#26393c);--cuff:light-dark(#0e4f58,#0a363d);--hot:light-dark(#c2361f,#ff8a70);--bar:light-dark(#0e6b77,#5cc0c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+.n,input{font-family:"Barlow Semi Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;min-height:44px;border-radius:8px;cursor:pointer}
+:focus-visible{outline:3px solid #f2b8a8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--cuff);color:#fff;padding-block:22px 30px}
+h1{font-size:32px;line-height:1.1;margin:0 0 16px;font-weight:700}
+form{background:#f3f5f4;color:#10272b;border-radius:22px;padding:14px;color-scheme:light;box-shadow:0 6px 0 #062f35}
+.lcd{background:#cfdad3;border-radius:12px;padding:4px 16px;box-shadow:inset 0 2px 5px #0003}
+.lcd label{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #a9b9b0;font-weight:500}
+.lcd label:last-child{border:0}
+.lcd small{display:block;font-size:13px;font-weight:400;color:#3d5450}
+.lcd input{border:0;background:none;color:#10272b;text-align:right;padding:0;border-radius:6px}
+.lcd input.v{width:120px;height:72px;font-size:58px;font-weight:600;line-height:1}
+.lcd input.v::placeholder{color:#a3b3aa}
+.lcd input[type=date]{height:52px;font-size:20px;font-weight:500}
+.lcd input:focus-visible{outline:3px solid #0e6b77;outline-offset:-2px}
+.act{display:flex;gap:10px;margin-top:12px}
+.act button{border:0;font-weight:700;padding:0 18px;min-height:52px;border-radius:12px}
+#save{flex:1;background:#c2361f;color:#fff;font-size:18px}
+#save:disabled{opacity:.55;cursor:default}
+.txt{display:block;width:100%;height:52px;margin:4px 0 12px;padding:0 14px;font-size:17px;border:1px solid #8fa39a;border-radius:10px;background:#fff;color:#10272b}
+#gate label{font-weight:500}#gate p{margin:0 0 12px;font-size:15px}
+#go{flex:1;background:#c2361f;color:#fff;font-size:18px}#go:disabled{opacity:.55}
+#gmsg{margin:10px 4px 0;font-size:15px;min-height:1.5em;color:#a82a15;font-weight:500}
+#cancel{background:#d5dfdf;color:#10272b}
+#msg{margin:10px 4px 0;font-size:15px;min-height:1.5em}
+#msg.bad{color:#a82a15;font-weight:500}
+@media(min-width:620px){.lcd{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px}.lcd label:first-child{grid-column:1/-1}.lcd label:not(:first-child){display:block;border:0;padding-top:10px}.lcd input.v{width:100%;text-align:left;height:84px;font-size:70px}}
+</style>
+<header><div class="in">
+<h1>血壓紀錄本</h1>
+<form id="gate" novalidate hidden>
+<p>第一次在這台裝置使用，請輸入通行碼。</p>
+<div id="urlbox"><label for="url">Apps Script 網址</label><input class="txt" id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+<label for="pass">通行碼</label><input class="txt" id="pass" type="password" autocomplete="current-password">
+<div class="act"><button id="go">開始使用</button></div>
+<div id="gmsg" role="status"></div>
+</form>
+<form id="f" novalidate autocomplete="off" hidden>
+<div class="lcd">
+<label for="d">日期<input id="d" type="date"></label>
+<label for="s"><span>收縮壓<small>高壓 mmHg</small></span><input class="v" id="s" inputmode="numeric" maxlength="3" placeholder="---"></label>
+<label for="p"><span>舒張壓<small>低壓 mmHg</small></span><input class="v" id="p" inputmode="numeric" maxlength="3" placeholder="---"></label>
+<label for="h"><span>脈搏<small>次／分</small></span><input class="v" id="h" inputmode="numeric" maxlength="3" placeholder="---"></label>
+</div>
+<div class="act"><button id="save" disabled>儲存</button><button id="cancel" type="button" hidden>取消修改</button></div>
+<div id="msg" role="status">正在連接紀錄…</div>
+</form>
+</div></header>
+
+<style>
+main{padding-block:26px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+h2{font-size:22px;margin:0}
+.top button,.row button{background:none;border:1px solid var(--line);color:var(--ink);padding:0 14px;font-size:15px}
+ul{list-style:none;margin:10px 0 0;padding:0}
+.row{border-top:1px solid var(--line);padding:14px 0}
+.vals{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 16px}
+.vals time{color:var(--dim);font-size:15px;flex:1 0 100%}
+.bp{font-size:32px;font-weight:600;line-height:1.15}
+.bp .hi{color:var(--hot)}
+.tag{color:var(--hot);font-weight:700;font-size:14px}
+.pulse{margin-left:auto;font-size:15px;color:var(--dim)}.pulse b{font-size:22px;color:var(--ink);font-weight:600}
+.track{position:relative;height:10px;background:var(--line);border-radius:5px;margin:8px 0 10px}
+.track i{position:absolute;inset-block:0;background:var(--bar);border-radius:5px}
+.track i.hi{background:var(--hot)}
+.track u{position:absolute;inset-block:-4px;width:2px;background:var(--ink)}
+.row div:last-child{display:flex;gap:8px}
+#empty button{background:none;border:1px solid var(--line);color:var(--ink);padding:0 14px}
+#empty{color:var(--dim);padding:22px 0;border-top:1px solid var(--line);margin:10px 0 0}
+#undo{position:fixed;inset:auto 16px 16px;max-width:420px;margin:auto;background:#10272b;color:#fff;border-radius:12px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;border:1px solid #50666a}
+#undo button{background:none;border:0;color:#ffb3a1;font-weight:700;padding:0 14px}
+footer{border-top:1px solid var(--line);margin-top:8px;padding-top:16px;font-size:14px;color:var(--dim)}
+footer p{margin:0 0 8px}
+footer button{background:none;border:1px solid var(--line);color:var(--ink);padding:0 14px;margin-top:6px}
+</style>
+<main class="in" id="main" hidden>
+<div class="top"><h2 id="cnt">歷史紀錄</h2><span id="exp" hidden><button id="copy">複製全部</button> <button id="csv">下載 CSV</button></span></div>
+<p id="empty">讀取中…</p>
+<ul id="list"></ul>
+<footer>
+<p>橫條左端是舒張壓、右端是收縮壓，兩條直線標示 80 與 130。數值達 130 或 80 以上會標「偏高」，依據是《2022 台灣高血壓指引》的居家血壓標準。單次偏高不等於高血壓，請由醫師判斷。</p>
+<p>若達 180／120 以上，請休息幾分鐘後再量一次；仍然偏高請儘快就醫。若同時胸痛、喘、手腳無力或說話不清，請立即撥打 119。</p>
+<p><button id="out">在這台裝置登出</button></p>
+</footer>
+</main>
+<div id="undo" role="status" hidden><span>已刪除一筆紀錄</span><button id="un">復原</button></div>
+
+<script>
+// Apps Script 的「網頁應用程式」網址（結尾是 /exec）。
+// 留空也能用：網頁會在第一次使用時請你貼上。通行碼請勿寫在這裡。
+const API_URL = '';
+{
+const $=i=>document.getElementById(i), F=['s','p','h'];
+let url='',newId='',pass='',ver=0,last=0,loading=false,rows=[],edit=null,touched=false,busy=false,gone=null,timer,loaded=false;
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+const stamp=()=>{$('d').max=today();if(!touched&&!edit)$('d').value=today()};
+const nice=d=>{const [y,m,a]=d.split('-').map(Number);return `${y}/${m}/${a}（${'日一二三四五六'[new Date(y,m-1,a).getDay()]}）`};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pct=v=>Math.max(0,Math.min(100,(v-40)/1.6));
+const mode=()=>{$('save').textContent=edit?'儲存修改':'儲存';$('cancel').hidden=!edit};
+const clear=()=>{edit=null;newId='';touched=false;F.forEach(i=>$(i).value='');stamp();mode()};
+
+const draw=()=>{
+  rows.sort((a,b)=>b.d.localeCompare(a.d)||b.at-a.at);
+  $('cnt').textContent=rows.length?`歷史紀錄 ${rows.length} 筆`:'歷史紀錄';
+  $('exp').hidden=!rows.length;
+  $('empty').hidden=!!rows.length;
+  if(loaded)$('empty').textContent='還沒有紀錄。量完血壓後，在上方輸入數字並按「儲存」，就會出現在這裡。';
+  $('list').replaceChildren(...rows.map(r=>{
+    const hs=r.s>=130,hp=r.p>=80,li=el('li','row'),v=el('div','vals'),bp=el('span','bp n');
+    bp.append(el('span',hs?'hi':'',r.s),' / ',el('span',hp?'hi':'',r.p));
+    const t=el('time','n',nice(r.d));t.dateTime=r.d;
+    const pu=el('span','pulse','脈搏 ');pu.append(el('b','n',r.h));
+    v.append(t,bp);if(hs||hp)v.append(el('span','tag','偏高'));v.append(pu);
+    const k=el('div','track'),b=el('i',hs||hp?'hi':'');b.style.left=pct(r.p)+'%';b.style.right=100-pct(r.s)+'%';k.append(b);
+    for(const m of[80,130]){const u=el('u');u.style.left=pct(m)+'%';k.append(u)}
+    const a=el('div'),e=el('button','','修改'),x=el('button','','刪除');
+    e.onclick=()=>{edit=r.id;touched=true;$('d').value=r.d;F.forEach(i=>$(i).value=r[i]);mode();say('正在修改 '+nice(r.d)+' 的紀錄');scrollTo({top:0})};
+    x.onclick=()=>del(r);
+    a.append(e,x);li.append(v,k,a);return li}));
+};
+const body=r=>({id:r.id,d:r.d,s:r.s,p:r.p,h:r.h,at:r.at});
+const del=async r=>{
+  try{ver++;await call({action:'delete',id:r.id});ver++;
+    if(edit===r.id){clear();say('')}
+    rows=rows.filter(x=>x.id!==r.id);draw();
+    gone=r;$('undo').hidden=false;clearTimeout(timer);timer=setTimeout(()=>{$('undo').hidden=true;gone=null},8000);
+  }catch(e){say('刪除失敗：'+why(e),1);scrollTo({top:0})}
+};
+$('un').onclick=async()=>{const r=gone;if(!r)return;
+  try{ver++;await call({action:'save',row:body(r)});ver++;gone=null;$('undo').hidden=true;if(!rows.some(x=>x.id===r.id))rows.push(r);draw()}
+  catch(e){clearTimeout(timer);say('復原失敗：'+why(e)+'可再按一次「復原」。',1)}};
+
+const check=()=>{
+  stamp();const d=$('d').value,o={d};
+  const bad=(i,t)=>{say(t,1);$(i).focus();return null};
+  if(!/^\d{4}-\d\d-\d\d$/.test(d))return bad('d','請選擇日期。');
+  if(d>today())return bad('d','日期不能晚於今天。');
+  for(const [i,n,lo,hi] of[['s','收縮壓',50,300],['p','舒張壓',30,200],['h','脈搏',30,250]]){
+    const t=$(i).value.trim();
+    if(!t)return bad(i,`請輸入${n}。`);
+    if(!/^\d+$/.test(t)||+t<lo||+t>hi)return bad(i,`${n}請輸入 ${lo} 到 ${hi} 之間的整數。`);
+    o[i]=+t}
+  if(o.s<=o.p)return bad('s','收縮壓應該大於舒張壓，請確認兩個數字是否填反。');
+  return o};
+$('f').onsubmit=async ev=>{ev.preventDefault();if(busy||!loaded)return;
+  const o=check();if(!o)return;
+  const old=edit&&rows.find(r=>r.id===edit),id=edit||(newId=newId||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  o.at=old?old.at:Date.now();busy=true;$('save').disabled=true;say('儲存中…');
+  try{ver++;await call({action:'save',row:{id,...o}});ver++;
+    rows=rows.filter(r=>r.id!==id);rows.push({id,...o});draw();clear();
+    document.activeElement?.blur();say(`已儲存：${nice(o.d)} ${o.s}/${o.p}，脈搏 ${o.h}`);
+  }catch(e){say('儲存失敗，數字還保留著。'+why(e),1)}
+  busy=false;$('save').disabled=false};
+$('cancel').onclick=()=>{clear();say('已取消修改')};
+$('d').addEventListener('input',()=>{touched=true});
+F.forEach((i,n)=>$(i).addEventListener('input',()=>{
+  const e=$(i),c=e.value.replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-65248)).replace(/\D/g,'');if(c!==e.value)e.value=c;
+  if(!edit&&n<2&&(c.length===3||(n===1&&c.length===2&&+c>=40))&&!$(F[n+1]).value)$(F[n+1]).focus()}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;stamp();if(loaded&&Date.now()-last>60000)load().catch(()=>{})});
+
+const table=sep=>[['日期','收縮壓','舒張壓','脈搏'],...rows.map(r=>[r.d,r.s,r.p,r.h])].map(a=>a.join(sep)).join('\r\n');
+const flash=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1800)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(table('\t'));flash($('copy'),'已複製')}catch(e){flash($('copy'),'無法複製')}};
+$('csv').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+table(',')],{type:'text/csv;charset=utf-8'}));a.download='血壓紀錄.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+
+// 與 Google 試算表連線
+const MSG={BAD_PASS:'通行碼不正確。',LOCKED:'輸入錯誤太多次，請 10 分鐘後再試。',NO_PASSCODE:'後端還沒設定通行碼：請在 Apps Script 的「專案設定 > 指令碼屬性」新增 PASSCODE，至少 8 個字。',BUSY:'系統忙碌中，請稍後再試。',BAD_DATA:'資料格式不正確。',NET:'連不上試算表，請檢查網路；如果是剛部署，請確認網址正確，而且存取權設為「所有人」。'};
+const why=e=>MSG[e.message]||'試算表那邊發生錯誤，請稍後再試。';
+const mem={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const call=async o=>{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);let j;
+  try{j=await(await fetch(url,{method:'POST',body:JSON.stringify({...o,pass}),signal:c.signal})).json()}
+  catch(e){throw Error('NET')}finally{clearTimeout(t)}
+  if(!j.ok)throw Error(j.error);
+  return j};
+const show=on=>{$('gate').hidden=on;$('f').hidden=!on;$('main').hidden=!on;$('urlbox').hidden=!!API_URL};
+const load=async()=>{
+  if(loading)return;loading=true;const v=ver;
+  try{const j=await call({action:'list'});last=Date.now();
+    if(v===ver){rows=j.rows;const first=!loaded;loaded=true;draw();
+      if(j.skipped)say(`試算表有 ${j.skipped} 列格式無法讀取，請檢查日期與數字。`,1);else if(first)say('')}
+    $('save').disabled=busy;
+  }finally{loading=false}};
+const leave=t=>{pass='';loaded=false;rows=[];ver++;mem.set('bp-pass','');draw();clear();$('undo').hidden=true;$('pass').value='';$('gmsg').textContent=t||'';show(false)};
+const open=async()=>{
+  show(true);say('正在讀取紀錄…');$('save').disabled=true;$('empty').textContent='讀取中…';
+  try{await load()}catch(e){
+    if(e.message==='BAD_PASS')return leave('通行碼不正確，請重新輸入。');
+    say(why(e),1);$('empty').replaceChildren('目前無法讀取紀錄。 ',Object.assign(el('button','','重新讀取'),{onclick:open}))}};
+$('gate').onsubmit=async ev=>{ev.preventDefault();
+  url=API_URL||$('url').value.trim();pass=$('pass').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){$('gmsg').textContent='網址不正確，應以 https://script.google.com/macros/s/ 開頭、/exec 結尾。';return}
+  if(!pass){$('gmsg').textContent='請輸入通行碼。';return}
+  $('go').disabled=true;$('gmsg').textContent='連線中…';
+  try{await load();mem.set('bp-url',url);mem.set('bp-pass',pass);show(true);$('gmsg').textContent=''}
+  catch(e){$('gmsg').textContent=why(e)}
+  $('go').disabled=false};
+$('out').onclick=()=>leave('已登出。紀錄仍在試算表裡。');
+
+stamp();mode();
+url=API_URL||mem.get('bp-url');pass=mem.get('bp-pass');$('url').value=url;
+if(url&&pass)open();else show(false);
+}
+</script>
+</body>
+</html>
